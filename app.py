@@ -263,7 +263,7 @@ def ask():
     except Exception as e:
         return show(friendly(e), question)
     answer = answer.replace("**", "")  # remove markdown bold markers
-        if answer.strip(" .`*\n") == "NOT_FOUND":
+    if answer.strip(" .`*\n") == "NOT_FOUND":
         answer = "I could not find that in your notes."
     answer = answer.replace("NOT_FOUND", "I could not find that in your notes")
     v["history"].append({"q": question, "a": answer})
