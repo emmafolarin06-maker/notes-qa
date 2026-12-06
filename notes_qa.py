@@ -199,38 +199,3 @@ def load_pdf(path):
     reader = PdfReader(path)
     pages = [page.extract_text() or "" for page in reader.pages]
     return "\n".join(pages)
-
-
-text = load_pdf("/storage/emulated/0/Download/notes.pdf")
-api_key = input("Paste your Gemini key: ").strip()
-qa = NotesQA(text, GeminiEmbedder(api_key), GeminiAnswerer(api_key))
-print("Chunks:", len(qa.chunks))
-print("\n" * 30)  # pushes your key off the screen
-
-while True:
-    question = input("\nAsk a question (or type quit): ").strip()
-    if question.lower() == "quit":
-        break
-    if not question:
-        continue
-    print("\nAnswer:")
-    try:
-        print(qa.answer(question))
-    except Exception as e:
-        print("Something went wrong:", e)text = load_pdf("/storage/emulated/0/Download/notes.pdf")
-api_key = input("Paste your Gemini key: ").strip()
-qa = NotesQA(text, GeminiEmbedder(api_key), GeminiAnswerer(api_key))
-print("Chunks:", len(qa.chunks))
-print("\n" * 30)  # pushes your key off the screen
-
-while True:
-    question = input("\nAsk a question (or type quit): ").strip()
-    if question.lower() == "quit":
-        break
-    if not question:
-        continue
-    print("\nAnswer:")
-    try:
-        print(qa.answer(question))
-    except Exception as e:
-        print("Something went wrong:", e)
