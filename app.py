@@ -43,32 +43,67 @@ PAGE = """
   <p><button type="submit">Upload</button></p>
 </form>
 {% if message %}<p><b>{{ message }}</b></p>{% endif %}
+{% if loaded %}
+<hr>
+<form method="post" action="/ask">
+  <p>Ask a question about your notes:</p>
+  <input type="text" name="question" value="{{ question }}"
+         style="width: 100%; padding: 8px; box-sizing: border-box;">
+  <p><button type="submit">Ask</button></p>
+</form>
+{% endif %}
+{% if answer %}
+<h3>Answer</h3>
+<p style="white-space: pre-wrap;">{{ answer }}</p>
+{% endif %}
 </body>
 </html>
 """
 
 
+def show(message="", question="", answer=""):
+    return render_template_string(
+        PAGE,
+        message=message,
+        question=question,
+        answer=answer,
+        loaded=state["qa"] is not None,
+    )
+
+
 @app.route("/")
 def home():
-    return render_template_string(PAGE, message="")
+    return show()
 
 
 @app.route("/upload", methods=["POST"])
 def upload():
     f = request.files.get("pdf")
     if not f or not f.filename:
-        return render_template_string(PAGE, message="Please choose a PDF first.")
+        return show("Please choose a PDF first.")
     try:
         text = load_pdf(io.BytesIO(f.read()))
         if not text.strip():
-            return render_template_string(
-                PAGE, message="No text found. This PDF may be a scan.")
+            return show("No text found. This PDF may be a scan.")
         state["qa"] = NotesQA(text, embedder, answerer)
     except Exception as e:
-        return render_template_string(PAGE, message="Something went wrong: " + str(e))
-    message = ("Loaded " + f.filename + ": " + str(len(text))
-               + " characters, " + str(len(state["qa"].chunks)) + " chunks.")
-    return render_template_string(PAGE, message=message)
+        return show("Something went wrong: " + str(e))
+    return show("Loaded " + f.filename + ": " + str(len(text))
+                + " characters, " + str(len(state["qa"].chunks)) + " chunks.")
+
+
+@app.route("/ask", methods=["POST"])
+def ask():
+    question = request.form.get("question", "").strip()
+    if state["qa"] is None:
+        return show("Upload a PDF first.")
+    if not question:
+        return show("Please type a question.")
+    try:
+        answer = state["qa"].answer(question)
+    except Exception as e:
+        return show("Something went wrong: " + str(e), question)
+    return show("", question, answer)
 
 
 if __name__ == "__main__":
