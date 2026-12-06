@@ -126,8 +126,11 @@ MODELS = [
 
 SYSTEM_PROMPT = (
     "Answer the question using only the notes provided. "
-    "If the notes do not contain the answer, say you could not find it "
-    "in the notes. Keep the answer short and clear."
+    "If the question is just a topic or keyword, explain what the notes "
+    "say about it. "
+    "If the notes do not contain the answer, reply with exactly NOT_FOUND "
+    "and nothing else. "
+    "Keep the answer short and clear."
 )
 
 
