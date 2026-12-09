@@ -1,11 +1,11 @@
-import re
-from collections import Counter
-from pypdf import PdfReader
-import numpy as np
 import json
-import urllib.request
+import re
 import time
 import urllib.error
+import urllib.request
+
+import numpy as np
+from pypdf import PdfReader
 
 
 class Chunker:
@@ -31,29 +31,6 @@ class Chunker:
             if start + self.size >= len(text):
                 break
         return chunks
-
-
-STOPWORDS = {"the", "a", "an", "is", "are", "of", "to", "in",
-             "and", "what", "how", "why", "does", "do", "it"}
-
-
-class Retriever:
-    def __init__(self, chunks):
-        self.chunks = chunks
-
-    def _words(self, text):
-        words = set(re.findall(r"[a-z0-9]+", text.lower()))
-        return words - STOPWORDS
-
-    def search(self, question, top_k=3):
-        q_words = self._words(question)
-        scored = []
-        for chunk in self.chunks:
-            counts = Counter(re.findall(r"[a-z0-9]+", chunk.lower()))
-            score = sum(counts[word] for word in q_words)
-            scored.append((score, chunk))
-        scored.sort(key=lambda pair: pair[0], reverse=True)
-        return [(s, c) for s, c in scored[:top_k] if s > 0]
 
 
 class GeminiEmbedder:
