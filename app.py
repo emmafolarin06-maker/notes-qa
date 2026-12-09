@@ -262,14 +262,4 @@ def ask():
         answer = v["qa"].answer(question)
     except Exception as e:
         return show(friendly(e), question)
-    answer = answer.replace("**", "")  # remove markdown bold markers
-    if answer.strip(" .`*\n") == "NOT_FOUND":
-        answer = "I could not find that in your notes."
-    answer = answer.replace("NOT_FOUND", "I could not find that in your notes")
-    v["history"].append({"q": question, "a": answer})
-    v["history"] = v["history"][-10:]
-    return redirect("/")
-
-
-if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000)
+    answer = answer.replace("**", "")  # remove markdown
